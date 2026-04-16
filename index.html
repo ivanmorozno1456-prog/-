@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Финансовая грамотность PRO</title>
+  <style>
+    body { font-family: Arial; background:#f5f7fb; margin:0; }
+    .container { max-width: 900px; margin:auto; padding:20px; }
+    .card { background:white; padding:20px; border-radius:20px; box-shadow:0 10px 25px rgba(0,0,0,0.1); }
+    h1 { text-align:center; }
+    button { padding:12px 18px; border:none; border-radius:10px; cursor:pointer; }
+    .primary { background:#4f46e5; color:white; }
+    .secondary { background:#e5e7eb; }
+    .answers div { margin:10px 0; }
+    .progress { margin:10px 0; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>💰 Финансовая грамотность PRO</h1>
+  <div class="card">
+    <div id="progress" class="progress"></div>
+    <div id="quiz"></div>
+    <button class="primary" onclick="nextQuestion()">Далее</button>
+    <button class="secondary" onclick="restart()">Заново</button>
+    <p id="result"></p>
+  </div>
+</div>
+
+<script>
+const questions = [
+  { q:"Что такое налоги?", a:["кредит","обязательный платёж","инвестиции"], correct:[1] },
+  { q:"ИНН это:", a:["код налогоплательщика","счёт","штраф"], correct:[0] },
+  { q:"Финансовый риск:", a:["убытки","вклад","пенсия"], correct:[0] },
+  { q:"Дивиденды:", a:["прибыль акционеров","налог","кредит"], correct:[0] },
+  { q:"ПИФы:", a:["риск","фикс доход","нефикс доход"], correct:[0,2] }
+];
+
+let current=0, score=0, mistakes=[];
+
+function loadQuestion(){
+  const q=questions[current];
+  document.getElementById('progress').innerText=`Вопрос ${current+1} из ${questions.length}`;
+  document.getElementById('quiz').innerHTML=`<h3>${q.q}</h3>`+
+    q.a.map((opt,i)=>`<div><input type="checkbox" value="${i}"> ${opt}</div>`).join('');
+}
+
+function nextQuestion(){
+  const selected=[...document.querySelectorAll('input:checked')].map(e=>+e.value);
+  if(!selected.length) return alert('Выберите ответ');
+
+  if(selected.sort().toString()===questions[current].correct.sort().toString()){
+    score++;
+  } else {
+    mistakes.push(questions[current]);
+  }
+
+  current++;
+  if(current<questions.length) loadQuestion();
+  else finish();
+}
+
+function finish(){
+  document.getElementById('quiz').innerHTML="";
+  document.getElementById('result').innerHTML=`\n  Результат: ${score}/${questions.length}<br>
+  Ошибки: ${mistakes.length}<br>
+  <button onclick='retryMistakes()'>Повторить ошибки</button>`;
+}
+
+function retryMistakes(){
+  if(!mistakes.length) return;
+  questions.splice(0,questions.length,...mistakes);
+  current=0; score=0; mistakes=[];
+  loadQuestion();
+}
+
+function restart(){
+  location.reload();
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
